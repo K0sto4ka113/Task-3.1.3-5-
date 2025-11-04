@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add New User</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .sidebar {
+      background-color: #f8f9fa;
+      min-height: 100vh;
+      padding: 0;
+      border-right: 1px solid #dee2e6;
+    }
+    .sidebar .nav-link {
+      color: #0d6efd;
+      padding: 0.75rem 1rem;
+      border: none;
+      text-align: left;
+      width: 100%;
+      background: none;
+    }
+    .sidebar .nav-link.active {
+      background-color: #0d6efd;
+      color: white;
+    }
+    .sidebar .nav-link:not(.active):hover {
+      background-color: #e9ecef;
+    }
+    .btn-tab-custom {
+      background-color: white;
+      color: #0d6efd;
+      border: none;
+      padding: 0.5rem 1rem;
+      margin-right: 0.5rem;
+      text-decoration: none;
+    }
+    .btn-tab-custom.active {
+      border: 1px solid #dee2e6;
+      color: #495057;
+      background-color: white;
+    }
+    .btn-tab-custom:not(.active):hover {
+      color: #0d6efd;
+      background-color: white;
+      text-decoration: none;
+    }
+    .form-container {
+      border: 1px solid #dee2e6;
+      border-radius: 0.375rem;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .form-header {
+      background-color: #f8f9fa;
+      padding: 1rem;
+      border-bottom: 1px solid #dee2e6;
+      margin: 0;
+      text-align: left;
+    }
+    .form-section {
+      padding: 1.5rem;
+    }
+    .centered-form {
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    .form-label {
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      text-align: center;
+      display: block;
+      width: 100%;
+    }
+    .form-control {
+      text-align: center;
+    }
+    .roles-container {
+      border: 1px solid #dee2e6;
+      border-radius: 0.375rem;
+      background-color: white;
+      max-width: 200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .role-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-height: 32px;
+    }
+    .role-item.selected {
+      background-color: #0d6efd;
+      color: white;
+    }
+    .role-name {
+      font-weight: 500;
+      flex-grow: 1;
+    }
+    .arrows-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.05rem;
+    }
+    .arrow-btn {
+      background: none;
+      border: 1px solid #dee2e6;
+      border-radius: 0.15rem;
+      width: 16px;
+      height: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.5rem;
+      cursor: pointer;
+      color: #6c757d;
+    }
+    .arrow-btn:hover {
+      background-color: #f8f9fa;
+    }
+    .role-item.selected .arrow-btn {
+      border-color: white;
+      color: white;
+    }
+    .role-item.selected .arrow-btn:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+    .submit-btn-container {
+      text-align: center;
+      margin-top: 1.5rem;
+    }
+    .btn-add-user {
+      background-color: #198754;
+      border-color: #198754;
+      color: white;
+      padding: 0.5rem 2rem;
+    }
+    .btn-add-user:hover {
+      background-color: #157347;
+      border-color: #146c43;
+      color: white;
+    }
+    .hidden-input {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<!-- Верхняя темная полоска -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <span class="navbar-text">
+      <span sec:authentication="name">admin@mail.ru</span> with roles:
+      <span sec:authentication="principal.authorities">ADMIN USER</span>
+    </span>
+    <form th:action="@{/logout}" method="post" class="d-flex">
+      <button type="submit" class="btn btn-outline-light">Logout</button>
+    </form>
+  </div>
+</nav>
+
+<div class="container-fluid">
+  <div class="row">
+    <!-- Боковая панель -->
+    <div class="col-md-3 col-lg-2 sidebar">
+      <div class="d-flex flex-column pt-3">
+        <button class="nav-link active text-start">Admin</button>
+        <button class="nav-link text-start">User</button>
+      </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="col-md-9 col-lg-10 ms-sm-auto px-4">
+      <div class="container mt-4">
+        <h1>Admin panel</h1>
+
+        <!-- Навигационные кнопки -->
+        <div class="d-flex justify-content-between mb-3">
+          <div>
+            <a th:href="@{/admin}" class="btn-tab-custom">Users table</a>
+            <button class="btn-tab-custom active">New User</button>
+          </div>
+        </div>
+
+        <!-- Сообщения об успехе/ошибке -->
+        <div th:if="${param.success}" class="alert alert-success">
+          <span th:if="${param.success == 'user_created'}">User created successfully!</span>
+        </div>
+        <div th:if="${param.error}" class="alert alert-danger">
+          <span th:if="${param.error == 'user_exists'}">User with this email already exists!</span>
+        </div>
+
+        <!-- Форма добавления нового пользователя -->
+        <div class="form-container">
+          <h2 class="form-header">Add new user</h2>
+          <div class="form-section">
+            <form th:action="@{/admin/new}" method="post" class="centered-form">
+              <div class="mb-3">
+                <label for="firstName" class="form-label">First name</label>
+                <input type="text" class="form-control" id="firstName" name="firstName"
+                       placeholder="Enter first name" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="lastName" class="form-label">Last name</label>
+                <input type="text" class="form-control" id="lastName" name="lastName"
+                       placeholder="Enter last name" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="age" class="form-label">Age</label>
+                <input type="number" class="form-control" id="age" name="age"
+                       placeholder="Enter age" min="1" max="120" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email"
+                       placeholder="Enter email" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control" id="password" name="password"
+                       placeholder="Enter password" required>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Role</label>
+                <div class="roles-container">
+                  <div class="role-item selected" data-value="ADMIN" onclick="selectRole(this)">
+                    <span class="role-name">ADMIN</span>
+                    <div class="arrows-right">
+                      <button type="button" class="arrow-btn">▲</button>
+                    </div>
+                  </div>
+                  <div class="role-item" data-value="USER" onclick="selectRole(this)">
+                    <span class="role-name">USER</span>
+                    <div class="arrows-right">
+                      <button type="button" class="arrow-btn">▼</button>
+                    </div>
+                  </div>
+                </div>
+                <!-- Скрытые поля для ролей -->
+                <input type="hidden" name="selectedRoles" value="1"> <!-- ID роли ADMIN -->
+                <input type="hidden" name="selectedRoles" value="2"> <!-- ID роли USER -->
+              </div>
+
+              <div class="submit-btn-container">
+                <button type="submit" class="btn btn-add-user">Add new user</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentRoles = ['ADMIN', 'USER']; // По умолчанию выбраны обе роли
+
+  function selectRole(element) {
+    const roleValue = element.getAttribute('data-value');
+
+    // Логика выбора ролей:
+    // - Если выбирается ADMIN, то добавляются обе роли (ADMIN и USER)
+    // - Если выбирается USER, то остается только USER
+    if (roleValue === 'ADMIN') {
+      currentRoles = ['ADMIN', 'USER'];
+    } else if (roleValue === 'USER') {
+      currentRoles = ['USER'];
+    }
+
+    // Обновляем визуальное отображение ролей
+    updateRoleSelection(currentRoles);
+
+    // Обновляем скрытые поля
+    updateRoleFields();
+  }
+
+  function updateRoleSelection(roles) {
+    // Сбрасываем выделение
+    document.querySelectorAll('.role-item').forEach(item => {
+      item.classList.remove('selected');
+    });
+
+    // Устанавливаем выделение согласно логике
+    if (roles.includes('ADMIN')) {
+      const adminItem = document.querySelector('.role-item[data-value="ADMIN"]');
+      const userItem = document.querySelector('.role-item[data-value="USER"]');
+      if (adminItem) adminItem.classList.add('selected');
+      if (userItem) userItem.classList.add('selected');
+    } else if (roles.includes('USER')) {
+      const userItem = document.querySelector('.role-item[data-value="USER"]');
+      if (userItem) userItem.classList.add('selected');
+    }
+  }
+
+  function updateRoleFields() {
+    // Сбрасываем все поля ролей
+    const adminInput = document.getElementById('roleAdminInput');
+    const userInput = document.getElementById('roleUserInput');
+
+    if (adminInput) adminInput.value = '';
+    if (userInput) userInput.value = '';
+
+    // Устанавливаем значения для выбранных ролей
+    if (currentRoles.includes('ADMIN') && adminInput) {
+      adminInput.value = 'ADMIN';
+    }
+    if (currentRoles.includes('USER') && userInput) {
+      userInput.value = 'USER';
+    }
+  }
+
+  // Инициализация при загрузке страницы
+  document.addEventListener('DOMContentLoaded', function() {
+    updateRoleFields();
+  });
+</script>
+</body>
+</html>

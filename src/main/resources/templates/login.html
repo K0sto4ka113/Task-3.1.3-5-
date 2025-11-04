@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #333;
+            font-weight: 600;
+        }
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+        .btn-login {
+            padding: 0.75rem;
+            font-weight: 600;
+        }
+        .test-accounts {
+            margin-top: 2rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            font-size: 0.875rem;
+        }
+        .test-accounts h6 {
+            margin-bottom: 0.5rem;
+            color: #495057;
+        }
+        .account-item {
+            margin-bottom: 0.25rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <h2 class="login-header">Please sign in</h2>
+
+    <!-- Сообщение об ошибке от Spring Security -->
+    <div th:if="${param.error}" class="alert alert-danger">
+        Invalid email or password!
+    </div>
+
+    <!-- Сообщение о выходе от Spring Security -->
+    <div th:if="${param.logout}" class="alert alert-success">
+        You have been logged out successfully.
+    </div>
+
+    <!-- Spring Security Form -->
+    <form th:action="@{/login}" method="post">
+        <div class="mb-3">
+            <label for="username" class="form-label">Email address</label>
+            <input type="email" class="form-control" id="username" name="username"
+                   placeholder="Enter your email" required autofocus>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" name="password"
+                   placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 btn-login">Sign in</button>
+    </form>
+
+    <div class="test-accounts">
+        <h6>Test Accounts:</h6>
+        <div class="account-item">
+            <strong>Admin:</strong> admin@mail.ru / admin
+        </div>
+        <div class="account-item">
+            <strong>User:</strong> user@mail.ru / user
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <h2 class="text-center mb-4">Please sign in</h2>
+    <form id="login-form">
+        <div class="mb-3">
+            <label for="email" class="form-label">Email address</label>
+            <input type="email" class="form-control" id="email" required>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" class="form-control" id="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Sign in</button>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Данные пользователей (имитация базы данных)
+    const users = [
+        { id: 2, firstName: "admin", lastName: "admin", age: 35, email: "admin@mail.ru", password: "admin123", roles: ["ADMIN", "USER"] },
+        { id: 3, firstName: "user", lastName: "user", age: 30, email: "user@mail.ru", password: "user123", roles: ["USER"] },
+        { id: 8, firstName: "111", lastName: "111", age: 111, email: "111@mail.ru", password: "111", roles: ["ADMIN", "USER"] }
+    ];
+
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+
+        // Поиск пользователя
+        const user = users.find(u => u.email === email && u.password === password);
+
+        if (user) {
+            // Сохраняем данные пользователя в sessionStorage
+            sessionStorage.setItem('currentUser', JSON.stringify(user));
+            sessionStorage.setItem('users', JSON.stringify(users));
+
+            // Перенаправляем в зависимости от роли
+            if (user.roles.includes('ADMIN')) {
+                window.location.href = 'admin.html';
+            } else {
+                window.location.href = 'user-info.html';
+            }
+        } else {
+            alert('Invalid email or password');
+        }
+    });
+
+    // Загружаем данные пользователей при загрузке страницы
+    window.addEventListener('load', function() {
+        const savedUsers = sessionStorage.getItem('users');
+        if (!savedUsers) {
+            sessionStorage.setItem('users', JSON.stringify(users));
+        }
+    });
+</script>
+</body>
+</html>
