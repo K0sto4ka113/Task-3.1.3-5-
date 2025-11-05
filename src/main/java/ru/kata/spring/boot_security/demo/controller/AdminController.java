@@ -58,14 +58,8 @@ public class AdminController {
                              @RequestParam(required = false) String password,
                              @RequestParam(value = "roles", required = false) List<String> roles) {
 
-        User user = new User();
-        user.setId(id);
-        user.setFirstName(firstName);
-        user.setLastName(lastName);
-        user.setAge(age);
-        user.setEmail(email);
 
-        userService.updateUserWithRoles(user, password, roles);
+        userService.updateUserWithRoles(id, firstName, lastName, age, email, password, roles);
         return "redirect:/admin?success=user_updated";
     }
 

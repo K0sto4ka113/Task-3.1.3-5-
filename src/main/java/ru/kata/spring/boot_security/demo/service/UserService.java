@@ -6,6 +6,8 @@ import java.util.List;
 
 public interface UserService {
         void updateUserWithRoles(User user, String password, List<String> roles);
+        void updateUserWithRoles(Long id, String firstName, String lastName, int age,
+                                 String email, String password, List<String> roles);
 
         List<User> findAllUsers();
         User findUserById(Long id);

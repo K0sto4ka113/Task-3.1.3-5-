@@ -20,17 +20,17 @@ public class UserDetailService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
+    public UserDetails loadUserByUsername(String email) {
         Optional<User> userOptional = userRepository.findByEmail(email);
 
-        if (userOptional.isPresent()) {
-            User user = userOptional.get();
-            LOGGER.info(String.format("User '%s' (email: %s) loaded successfully",
-                    user.getFullName(), email));
-            return user;
-        } else {
+        if (userOptional.isEmpty()) {
             LOGGER.warning(String.format("User with email '%s' not found", email));
-            throw new UsernameNotFoundException("User not found with email: " + email);
+            return null;
         }
+
+        User user = userOptional.get();
+        LOGGER.info(String.format("User '%s' (email: %s) loaded successfully",
+                user.getFullName(), email));
+        return user;
     }
 }

@@ -62,6 +62,21 @@ public class UserServiceImpl implements UserDetailsService, UserService {
         return userRepository.save(user);
     }
 
+    @Override
+    @Transactional
+    public void updateUserWithRoles(Long id, String firstName, String lastName, int age,
+                                    String email, String password, List<String> roles) {
+
+        User user = new User();
+        user.setId(id);
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setAge(age);
+        user.setEmail(email);
+
+        updateUserWithRoles(user, password, roles);
+    }
+
     @Transactional
     @Override
     public void updateUserWithRoles(User user, String password, List<String> roles) {
